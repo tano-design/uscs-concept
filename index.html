@@ -111,6 +111,8 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 .th{min-width:1280px}
 ::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
 </style>
+<script>(function(){if(window.self!==window.top)return;var r=document.documentElement;function f(){var W=innerWidth,p=Math.max(40,Math.min(W*.11,300)),z=Math.max(.5,Math.min(1,(W-2*p)/1360));r.style.setProperty('--z',z);r.style.setProperty('--hp',Math.max(32,(W/z-1440)/2+32)+'px')}f();addEventListener('resize',f)})()</script>
+<style>.th{zoom:var(--z,1)}header{padding-left:var(--hp,32px)!important;padding-right:var(--hp,32px)!important}</style>
 </head>
 <body>
 
