@@ -403,6 +403,18 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
   }
   b.addEventListener('click',flip);
   window.__uscsFlip=flip;
+  // when framed (e.g. a portfolio gallery), hold the load-in until the frame scrolls into view; replay on each return
+  if(window.self!==window.top&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+    var intro=function(){return document.getAnimations().filter(function(a){return a.timeline===document.timeline&&!(a instanceof CSSTransition)})};
+    var hold=function(){intro().forEach(function(a){a.pause();a.currentTime=0})};
+    hold();
+    var seen=false;
+    new IntersectionObserver(function(es){es.forEach(function(e){
+      if(e.intersectionRatio>=.35&&!seen){seen=true;intro().forEach(function(a){a.currentTime=0;a.play()})}
+      else if(e.intersectionRatio===0&&seen){seen=false;hold()}
+    })},{threshold:[0,.35]}).observe(document.querySelector('header')||document.body);
+  }
+
   document.querySelectorAll('a[href="#"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault()})});
   var pf=document.querySelector('a[href="#pf"]');
   pf&&pf.addEventListener('click',function(e){e.preventDefault();var i=document.getElementById('pf');i.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){i.focus({preventScroll:true})},500)});
