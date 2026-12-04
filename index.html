@@ -405,9 +405,32 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
   }
   b.addEventListener('click',flip);
   window.__uscsFlip=flip;
+  // framed with #mid or #end: a tall window onto part of the page; the gallery's scroll drives the page's own scroll
+  var VIEW=(location.hash||'').slice(1);
+  if(window.self!==window.top&&(VIEW==='mid'||VIEW==='end')&&'IntersectionObserver' in window){
+    var secs=[].slice.call(document.querySelectorAll('.th > section, .th > footer'));
+    var find=function(re){return secs.filter(function(s){return re.test(s.textContent)})[0]};
+    var top=function(el){return el.getBoundingClientRect().top+scrollY};
+    var range=function(){
+      var H=innerHeight, D=document.documentElement.scrollHeight-H;
+      if(VIEW==='mid'){var a=find(/02 \/ MISSION/),b=find(/04 \/ COMPONENTS/);return [top(a)-72, Math.min(D,top(b)+b.offsetHeight-H)]}
+      var c=find(/05 \/ PLATFORMS/);return [top(c)-72, D];
+    };
+    var R=range(), gs=0, cs=0, ths2=[];for(var j=0;j<=200;j++)ths2.push(j/200);
+    addEventListener('resize',function(){R=range()});
+    var sent=document.createElement('div');sent.style.cssText='position:fixed;left:0;top:0;width:1px;height:100vh;pointer-events:none';document.body.appendChild(sent);
+    new IntersectionObserver(function(es){es.forEach(function(e){
+      var b=e.boundingClientRect,i=e.intersectionRect,H=b.height||1;
+      if(!e.isIntersecting){gs=b.top>=0&&i.height===0&&cs<.5?0:(cs>.5?1:0);return}
+      var above=i.top-b.top, below=b.bottom-i.bottom;          // hidden parts of the window, in its own px
+      gs=Math.max(0,Math.min(1,.5*(1-below/H)+.5*(above/H)));   // 0 entering, .5 fully shown, 1 gone off the top
+    })},{threshold:ths2}).observe(sent);
+    scrollTo(0,R[0]);
+    (function loop(){cs+=(gs-cs)*.12;scrollTo(0,R[0]+(R[1]-R[0])*cs);requestAnimationFrame(loop)})();
+  }
   // when framed (portfolio gallery): the load-in is scrubbed by the gallery's scroll.
   // Scrolling the block into view plays the load-in; scrolling it off the top opens the reticle.
-  if(window.self!==window.top&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(window.self!==window.top&&!location.hash.match(/^#(mid|end)$/)&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     var intro=document.getAnimations().filter(function(a){return a.timeline===document.timeline&&!(a instanceof CSSTransition)});
     var T=0;intro.forEach(function(a){if(a.animationName!=='blink'){var t=a.effect.getComputedTiming();T=Math.max(T,t.endTime)}});
     intro.forEach(function(a){a.pause();a.currentTime=0});
