@@ -421,7 +421,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
       var el=VIEW==='mid'?find(/02 \/ MISSION/):find(/05 \/ PLATFORMS/);
       scrollTo(0,Math.ceil(el.getBoundingClientRect().top+scrollY-nav)+1);
     };
-    document.documentElement.style.overflow='hidden';
+    document.documentElement.style.overflow='hidden';document.body.style.paddingBottom='400px';/*fitpad: room so a taller frame never clamps the scroll*/
     place();addEventListener('load',place);document.fonts&&document.fonts.ready.then(place);addEventListener('resize',place);
   }
   // when framed (portfolio gallery): the load-in is scrubbed by the gallery's scroll.
