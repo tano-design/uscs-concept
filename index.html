@@ -390,7 +390,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
 <span style="display:block;margin-left:-10px;font-size:238px;font-weight:800;line-height:.8;letter-spacing:-.012em;white-space:nowrap;color:var(--fg)">U.S.CARGO</span>
 <span style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-top:28px;flex-wrap:nowrap"><span style="font-size:42px;line-height:1;font-weight:400;letter-spacing:.62em;color:var(--mut);white-space:nowrap">SYSTEMS</span><svg viewBox="0 0 338 112" width="250" height="83" fill="var(--red)" style="flex:none;margin-top:8px" aria-hidden="true"><path d="M15 0H102L87 29H0Z"></path><path d="M132 0H219L204 29H117Z"></path><path d="M250 0H337L322 29H235Z"></path><path d="M113 42H200L185 71H98Z"></path><path d="M231 42H318L303 71H216Z"></path><path d="M213 83H300L285 112H198Z"></path></svg></span>
 </div>
-<div class="mono" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:28px;padding:20px 0 32px;border-top:1px solid var(--line);font-size:11px;letter-spacing:1px;color:var(--dim)"><span>© 1948 – PRESENT · U.S. CARGO SYSTEMS &nbsp;·&nbsp; CONCEPT REDESIGN, NOT AFFILIATED WITH OR ENDORSED BY U.S. CARGO SYSTEMS</span><span style="display:flex;gap:28px"><a class="fl" href="#">PRIVACY</a><a class="fl" href="#">TERMS</a><a class="fl" href="#">ACCESSIBILITY</a><a class="fl" href="#">EXPORT COMPLIANCE</a></span></div>
+<div class="mono" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-top:72px;padding:22px 0 36px;border-top:1px solid var(--line);font-size:11px;letter-spacing:1px;color:var(--dim)"><span>© 1948 – PRESENT · U.S. CARGO SYSTEMS &nbsp;·&nbsp; CONCEPT REDESIGN, NOT AFFILIATED WITH OR ENDORSED BY U.S. CARGO SYSTEMS</span><span style="display:flex;gap:28px"><a class="fl" href="#">PRIVACY</a><a class="fl" href="#">TERMS</a><a class="fl" href="#">ACCESSIBILITY</a><a class="fl" href="#">EXPORT COMPLIANCE</a></span></div>
 </footer>
 </div>
 
@@ -419,7 +419,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
     var place=function(){
       var nav=document.querySelector('header').offsetHeight;
       var el=VIEW==='mid'?find(/02 \/ MISSION/):find(/05 \/ PLATFORMS/);
-      scrollTo(0,el.getBoundingClientRect().top+scrollY-nav);
+      scrollTo(0,Math.ceil(el.getBoundingClientRect().top+scrollY-nav)+1);
     };
     document.documentElement.style.overflow='hidden';
     place();addEventListener('load',place);document.fonts&&document.fonts.ready.then(place);addEventListener('resize',place);
