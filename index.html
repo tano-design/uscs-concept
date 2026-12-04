@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>U.S. Cargo Systems · Concept redesign</title>
+<script>try{var t=localStorage.getItem('uscs-theme');if(t)document.documentElement.dataset.theme=t}catch(e){}</script>
+
+
+<style>
+@font-face{font-family:'Inter Tight';src:url('assets/intertight-400.woff2') format('woff2');font-weight:400;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url('assets/intertight-500.woff2') format('woff2');font-weight:500;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url('assets/intertight-700.woff2') format('woff2');font-weight:700;font-display:swap}
+@font-face{font-family:'Inter Tight';src:url('assets/intertight-800.woff2') format('woff2');font-weight:800;font-display:swap}
+@font-face{font-family:'IBM Plex Mono';src:url('assets/plex-400.woff2') format('woff2');font-weight:400}
+@font-face{font-family:'IBM Plex Mono';src:url('assets/plex-500.woff2') format('woff2');font-weight:500}
+@font-face{font-family:'IBM Plex Mono';src:url('assets/plex-600.woff2') format('woff2');font-weight:600}
+body{margin:0;background:#0b0b0b;transition:background-color .3s}
+html[data-theme=light] body{background:#eeebe5}
+html[data-theme=light] .th{--bg:#eeebe5;--fg:#0d0d0d;--mut:#55524c;--dim:#67635c;--line:#cdc8be;--line2:#b5b0a5;--surf:#e5e1d9;--hov:#e6e2da;--press:#ddd8cf;--sec:#86827a;--red:#c9282f;--redt:#c9282f}
+.th{--bg:#0b0b0b;--fg:#ece7dc;--mut:#a8a49b;--dim:#86837b;--line:#2a2a2a;--line2:#3a3a3a;--surf:#141414;--hov:#131313;--press:#1b1b1b;--sec:#86837b;--red:#c9282f;--redt:#e0453f;--ease:cubic-bezier(.2,.7,.2,1);font-family:'Inter Tight',Inter,sans-serif;color:var(--fg);background:var(--bg);min-width:0}
+a{color:inherit;text-decoration:none}
+.mono{font-family:'IBM Plex Mono',monospace}
+.frame{max-width:1360px;margin:0 auto;border-left:1px solid var(--line);border-right:1px solid var(--line);box-sizing:border-box}
+.rule{border-top:1px solid var(--line)}
+.hero-bg{position:absolute;inset:0;background:#0b0b0b url('assets/hero.jpg') center 62%/cover no-repeat}
+.hud{background:linear-gradient(rgba(0,0,0,.2),rgba(0,0,0,.2)),linear-gradient(180deg,rgba(5,7,10,.55) 0%,rgba(5,7,10,0) 28%,rgba(5,7,10,0) 62%,rgba(5,7,10,.7) 100%)}
+.img-a400rwy{background:#141414 url('assets/band.jpg') 50% 30%/cover no-repeat;background-clip:padding-box}
+.dots{background-image:linear-gradient(90deg,var(--line2) 50%,transparent 50%);background-size:6px 1px;background-repeat:repeat-x;background-position:0 70%}
+.br{position:absolute;width:26px;height:26px;border-color:rgba(255,255,255,.85);border-style:solid;border-width:0}
+
+/* ---------- motion: load-in ---------- */
+@keyframes up{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+@keyframes drop{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+@keyframes rise{from{transform:translateY(135%)}to{transform:none}}
+@keyframes draw{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+@keyframes settle{from{transform:scale(1.07)}to{transform:scale(1)}}
+@keyframes lock{0%{opacity:0;transform:scale(1.5)}60%{opacity:1}100%{opacity:1;transform:scale(1)}}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.15}}
+@property --num{syntax:'<integer>';initial-value:0;inherits:false}
+@keyframes count{from{--num:0}to{--num:var(--to)}}
+.ld{animation:var(--k,up) .7s var(--ease) both;animation-delay:var(--d,0ms)}
+.nav-in{animation:drop .6s var(--ease) both}
+.line{display:block;overflow:hidden;padding-bottom:.16em;margin-bottom:-.16em}.line>span{display:block;animation:rise .9s var(--ease) both;animation-delay:var(--d,0ms)}
+.bar{transform-origin:left;animation:draw .9s .35s var(--ease) both}
+.hero-bg{animation:settle 2.2s .3s var(--ease) both}
+.ret{animation:lock .8s 1.1s var(--ease) both}
+@supports (animation-timeline:view()){
+  .count{animation:count linear both;animation-timeline:view();animation-range:entry 10% cover 35%}
+  .hero{view-timeline-name:--hero}
+  @keyframes open{0%{left:41%;top:43%;width:18%;height:22%}100%{left:0;top:0;width:100%;height:100%}}
+  @keyframes redden{0%,85%{border-color:rgba(255,255,255,.85)}100%{border-color:#c9282f}}
+  @keyframes tagout{to{opacity:0}}
+  .ret{animation:lock .8s 1.1s var(--ease) both,open linear both;animation-timeline:auto,--hero;animation-range:normal,exit 0% exit 70%}
+  .ret .br{animation:redden linear both;animation-timeline:--hero;animation-range:exit 0% exit 70%}
+  .ret .tag{animation:fade .3s 1.7s both,blink .5s 1.8s 3,tagout linear both;animation-timeline:auto,auto,--hero;animation-range:normal,normal,exit 0% exit 25%}
+}
+.tag{animation:fade .3s 1.7s both,blink .5s 1.8s 3}
+.count{animation:count 1.6s 1.2s cubic-bezier(.16,1,.3,1) both;counter-reset:num var(--num)}
+.count::after{content:counter(num)}
+/* scroll reveal, where supported */
+@supports (animation-timeline:view()){
+  .rv{animation:up linear both;animation-timeline:view();animation-range:entry 5% entry 45%}
+}
+
+/* ---------- motion: hover / press ---------- */
+.nl{position:relative;padding:6px 0}
+.nl::after{content:'';position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--red);opacity:0}.nl:hover::after,.nl.h::after{opacity:1;animation:blink .5s 3}
+.fl{position:relative}
+.fl::before,.fl::after{position:absolute;top:50%;transform:translateY(-50%);line-height:1;font-family:'IBM Plex Mono',monospace;font-weight:500;color:var(--redt);opacity:0;transition:opacity .15s}
+.fl::before{content:'[';left:-12px}.fl::after{content:']';right:-12px}.fl:hover::before,.fl:hover::after,.fl.h::before,.fl.h::after{opacity:1}
+.logo path{transition:transform .3s var(--ease)}.logo:hover path:nth-child(1),.logo.h path:nth-child(1){transform:translateX(6px)}.logo:hover path:nth-child(2),.logo.h path:nth-child(2){transform:translateX(6px);transition-delay:30ms}.logo:hover path:nth-child(3),.logo.h path:nth-child(3){transform:translateX(6px);transition-delay:60ms}.logo:hover path:nth-child(4),.logo.h path:nth-child(4){transform:translateX(6px);transition-delay:90ms}.logo:hover path:nth-child(5),.logo.h path:nth-child(5){transform:translateX(6px);transition-delay:120ms}.logo:hover path:nth-child(6),.logo.h path:nth-child(6){transform:translateX(6px);transition-delay:150ms}
+.ico{display:inline-grid;place-items:center;width:40px;height:40px;border:1px solid var(--line2);transition:border-color .2s,background-color .2s}.ico:hover,.ico.h{border-color:var(--fg);background:var(--hov)}
+/* bento cell: faint fill, red corner tick, arrow nudge; darker on press */
+.cell{position:relative;background:var(--bg);transition:background-color .24s var(--ease)}
+.cell::before{content:'';position:absolute;left:-1px;top:-1px;width:14px;height:14px;border-left:2px solid var(--red);border-top:2px solid var(--red);opacity:0;transform:translate(4px,4px);transition:opacity .2s,transform .24s var(--ease)}
+.sec::after{content:'';position:absolute;inset:0;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transition:opacity .45s var(--ease);pointer-events:none}
+.s-mil::after{background-image:url('assets/mil.jpg')}
+.s-com::after{background-image:url('assets/com.jpg');background-position:center 62%}.sec:hover::after,.sec.h::after{opacity:.16}.sec:active::after{opacity:.22}
+.sec>*{position:relative;z-index:1}.cell::before{z-index:2}.cell:hover,.cell.h{background:var(--hov)}.cell:hover::before,.cell.h::before{opacity:1;transform:none}
+.cell:active{background:var(--press)}
+.arr{display:inline-block;transition:color .2s}.cell:hover .arr,.row:hover .arr,.cell.h .arr,.row.h .arr{color:var(--redt)}
+.row{position:relative;transition:background-color .2s var(--ease)}
+.row::before{content:'';position:absolute;left:-1px;top:-1px;width:14px;height:14px;border-left:2px solid var(--red);border-top:2px solid var(--red);opacity:0;transform:translate(4px,4px);transition:opacity .2s,transform .24s var(--ease)}.row:hover::before,.row.h::before{opacity:1;transform:none}.row:hover,.row.h{background:var(--hov)}.row:active{background:var(--press)}
+.row .nm{transition:color .2s}.row:hover .nm,.row.h .nm{color:var(--fg)}
+.row .ct{transition:color .2s}.row:hover .ct,.row.h .ct{color:var(--redt)}
+.btn,.cta{background-color:var(--red);transition:background-color .2s}.btn:hover,.cta:hover,.btn.h,.cta.h{background-color:#9c1d24}.btn:active,.cta:active{background-color:#82171d}
+
+.fi{transition:border-color .2s,background-color .2s}.fi:focus{outline:none;border-color:var(--red);background:var(--hov)}
+.chip{transition:background-color .2s,color .2s}.chip:hover,.chip.h{background:var(--hov);color:var(--fg)}.chip:active{background:var(--press)}
+.lg-airbus{-webkit-mask:url('assets/logo-airbus.png') center/contain no-repeat;mask:url('assets/logo-airbus.png') center/contain no-repeat}
+.lg-boeing{-webkit-mask:url('assets/logo-boeing.png') center/contain no-repeat;mask:url('assets/logo-boeing.png') center/contain no-repeat}
+.lg-kawasaki{-webkit-mask:url('assets/logo-kawasaki.png') center/contain no-repeat;mask:url('assets/logo-kawasaki.png') center/contain no-repeat}
+.lg-leonardo{-webkit-mask:url('assets/logo-leonardo.png') center/contain no-repeat;mask:url('assets/logo-leonardo.png') center/contain no-repeat}
+.lg-lockheed{-webkit-mask:url('assets/logo-lockheed.png') center/contain no-repeat;mask:url('assets/logo-lockheed.png') center/contain no-repeat}
+.lg-rtx{-webkit-mask:url('assets/logo-rtx.png') center/contain no-repeat;mask:url('assets/logo-rtx.png') center/contain no-repeat}
+.lg{display:block;width:100%;background:var(--dim);transition:background-color .25s}.cell:hover .lg,.cell.h .lg{background:var(--fg)}
+.tog{display:inline-flex;align-items:center;gap:8px;margin-right:0;font-family:'IBM Plex Mono',monospace;font-size:11px;font-weight:500;letter-spacing:1px}
+.tog .trk{position:relative;width:38px;height:20px;border:1px solid var(--line2);background:var(--surf);box-sizing:border-box;transition:background-color .2s}
+.tog{background:none;border:0;padding:0;color:inherit;cursor:pointer}
+.tog .tl{color:var(--dim)}.tog .td{color:var(--fg)}
+html[data-theme=light] .tog .tl{color:var(--fg)}html[data-theme=light] .tog .td{color:var(--dim)}
+.tog .knb{left:21px}html[data-theme=light] .tog .knb{left:3px}
+.tog .knb{position:absolute;top:3px;width:12px;height:12px;background:var(--fg);transition:left .25s var(--ease)}.tog:hover .trk,.tog.h .trk{background:var(--hov)}
+a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){.th *,.th *::before,.th *::after{animation:none!important;transition:none!important}.count{counter-reset:num var(--to)}}
+</style>
+
+<style>
+.th{min-width:1280px}
+::view-transition-old(root),::view-transition-new(root){animation-duration:.45s}
+</style>
+</head>
+<body>
+
+<div class="th">
+
+<!-- nav: full width; links + search + quote grouped right -->
+<header style="display:flex;justify-content:space-between;align-items:center;height:72px;padding:0 32px;border-bottom:1px solid var(--line);font-size:14px;font-weight:700;letter-spacing:.4px">
+<a href="#" class="logo nav-in" aria-label="U.S. Cargo Systems home" style="display:flex;align-items:center;gap:17px"><svg viewBox="0 0 338 112" width="48" height="16" fill="var(--red)" aria-hidden="true"><path d="M15 0H102L87 29H0Z"></path><path d="M132 0H219L204 29H117Z"></path><path d="M250 0H337L322 29H235Z"></path><path d="M113 42H200L185 71H98Z"></path><path d="M231 42H318L303 71H216Z"></path><path d="M213 83H300L285 112H198Z"></path></svg><span class="mono" style="font-size:12px;font-weight:500;letter-spacing:1.5px">U.S. CARGO SYSTEMS</span></a>
+<nav aria-label="Main" class="nav-in" style="display:flex;align-items:center;gap:40px"><a class="nl" href="#">PRODUCTS</a><a class="nl" href="#">PLATFORMS</a><a class="nl" href="#">REPAIRS</a><a class="nl" href="#">ABOUT</a><button type="button" class="tog" id="tog" aria-label="Toggle light and dark theme"><span class="tl">L</span><span class="trk"><span class="knb"></span></span><span class="td">D</span></button>
+<span style="display:flex;align-items:center;gap:16px;padding-left:40px;border-left:1px solid var(--line)"><a class="nl" href="#">QUOTE <span class="mono" style="color:var(--redt);font-weight:500">[00]</span></a><a href="#pf" class="ico" aria-label="Search parts"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="7" cy="7" r="5.2"></circle><path d="M11 11l3.6 3.6"></path></svg></a></span></nav>
+</header>
+
+<!-- hero -->
+<section class="frame" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:40px 32px 36px">
+<h1 style="grid-column:1 / span 9;margin:0;font-size:150px;line-height:.86;font-weight:800;letter-spacing:-2.4px"><span class="line"><span style="--d:150ms">Systems you</span></span><span class="line"><span style="--d:260ms">can trust.</span></span></h1>
+<div class="ld" style="--d:500ms;grid-column:10 / span 3;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;text-align:right">
+<svg viewBox="0 0 338 112" width="139" height="46" fill="var(--red)" aria-hidden="true"><path d="M15 0H102L87 29H0Z"></path><path d="M132 0H219L204 29H117Z"></path><path d="M250 0H337L322 29H235Z"></path><path d="M113 42H200L185 71H98Z"></path><path d="M231 42H318L303 71H216Z"></path><path d="M213 83H300L285 112H198Z"></path></svg>
+<div><div class="mono" style="font-size:11px;letter-spacing:1px;color:var(--mut)">SINCE 1948 · GOLDSBORO, NC</div><div style="margin-top:10px;font-size:30px;line-height:1.05;font-weight:700;letter-spacing:-0.32px">Internal cargo<br>systems</div></div>
+</div>
+</section>
+<div class="frame" style="height:8px;background-clip:padding-box;overflow:hidden"><div class="bar" style="height:8px;background:var(--red)"></div></div>
+<section class="frame hero" style="position:relative;height:640px;overflow:hidden">
+<div class="hero-bg"></div>
+<div class="hud" style="position:absolute;inset:0"></div>
+<div class="mono ld" style="--d:900ms;position:absolute;left:32px;top:28px;font-size:12px;line-height:1.7;letter-spacing:1px;color:#ffffff">A400M / CARGO HOLD<br><span style="color:rgba(255,255,255,.65)">DECK 01 &nbsp;/&nbsp; RAMP CLOSED</span></div>
+<div class="ld" style="--d:1000ms;position:absolute;right:32px;top:24px;text-align:right;color:#ffffff"><div class="mono" style="font-size:11px;letter-spacing:1px;color:rgba(255,255,255,.75)">HOLD LENGTH</div><div style="font-size:64px;font-weight:700;letter-spacing:-0.8px;line-height:1;margin-top:6px">17.71 m</div></div>
+<div class="ret" style="position:absolute;left:41%;top:43%;width:18%;height:22%">
+<span class="br" style="left:0;top:0;border-left-width:1.5px;border-top-width:1.5px"></span><span class="br" style="right:0;top:0;border-right-width:1.5px;border-top-width:1.5px"></span><span class="br" style="left:0;bottom:0;border-left-width:1.5px;border-bottom-width:1.5px"></span><span class="br" style="right:0;bottom:0;border-right-width:1.5px;border-bottom-width:1.5px"></span>
+<span class="mono tag" style="position:absolute;left:50%;bottom:-30px;transform:translateX(-50%);white-space:nowrap;padding:3px 8px;background:rgba(8,8,8,.72);font-size:11px;font-weight:600;letter-spacing:1.2px;color:#ff6a62">RAIL / SECURE</span>
+</div>
+<div class="mono ld" style="--d:1200ms;position:absolute;left:32px;bottom:26px;font-size:12px;line-height:1.7;letter-spacing:1px;color:#ffffff">CONVEYANCE ▸ ACTIVE<br>RESTRAINT &nbsp;▸ ENGAGED<br>GUIDANCE &nbsp;&nbsp;▸ ALIGNED</div>
+<div class="mono ld" style="--d:1300ms;position:absolute;right:32px;bottom:26px;width:240px;font-size:11px;letter-spacing:1px;color:#ffffff"><div style="display:flex;justify-content:space-between;border-bottom:1px solid rgba(255,255,255,.5);padding-bottom:6px"><span>PLATFORMS</span><span>11</span></div><div style="display:flex;justify-content:space-between;padding-top:6px;color:rgba(255,255,255,.75)"><span>MILITARY 07</span><span>COMMERCIAL 04</span></div></div>
+</section>
+
+<!-- part finder: first thing under the photo, same format as before -->
+<section class="frame" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:40px 32px 44px;border-bottom:1px solid var(--line)">
+<div class="mono ld" style="--d:1400ms;grid-column:1 / span 3;font-size:12px;letter-spacing:1px;color:var(--dim)">01 / FIND A PART</div>
+<form aria-label="Part finder" class="ld" style="--d:1400ms;grid-column:4 / span 9">
+<label for="pf" class="mono" style="display:block;font-size:11px;letter-spacing:1px;color:var(--mut)">PART NUMBER, PRODUCT NAME OR AIRCRAFT</label>
+<div style="display:flex;margin-top:14px">
+<input id="pf" class="mono fi" placeholder="64180-503" style="flex:1;min-width:0;box-sizing:border-box;height:64px;padding:0 20px;font-size:18px;background:var(--surf);border:1px solid var(--line2);border-right:0;border-radius:0;color:var(--fg)">
+<button type="button" class="btn" style="height:64px;padding:0 32px;border:0;border-radius:0;color:#ffffff;font:700 15px 'Inter Tight',sans-serif;letter-spacing:.4px">SEARCH CATALOG <span class="arr">▸</span></button>
+</div>
+<div class="mono" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px;font-size:12px;color:var(--mut)"><span style="padding:7px 0;margin-right:6px;color:var(--dim)">TRY</span><a href="#" class="chip" style="padding:7px 12px;border:1px solid var(--line2)">A400M</a><a href="#" class="chip" style="padding:7px 12px;border:1px solid var(--line2)">C-2</a><a href="#" class="chip" style="padding:7px 12px;border:1px solid var(--line2)">C-130</a><a href="#" class="chip" style="padding:7px 12px;border:1px solid var(--line2)">767</a><a href="#" class="chip" style="padding:7px 12px;border:1px solid var(--line2)">CH-47</a></div>
+</form>
+</section>
+
+<!-- mission: statement only -->
+<section class="frame rv" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:120px 32px">
+<div class="mono" style="grid-column:1 / span 3;font-size:12px;letter-spacing:1px;color:var(--dim)">02 / MISSION</div>
+<p style="grid-column:4 / span 9;margin:0;font-size:46px;line-height:1.12;font-weight:500;letter-spacing:-0.4px">We design and build the internal cargo systems that carry the world’s most critical payloads. <span style="color:var(--sec)">Conveyance, restraint and guidance for military fixed-wing and helicopter platforms and 40 commercial aircraft types, made in Goldsboro, North Carolina.</span></p>
+</section>
+
+<!-- systems index -->
+<section class="frame rule">
+<div class="mono" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:14px 32px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:1px;color:var(--dim)"><span style="grid-column:1 / span 3">03 / SYSTEMS</span><span style="grid-column:4 / span 4">ROLE ON THE DECK</span><span style="grid-column:8 / span 4">TYPICAL COMPONENTS</span><span style="grid-column:12;justify-self:end">PARTS</span></div>
+
+<a href="#" class="row rv" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:baseline;padding:20px 32px;border-bottom:1px solid var(--line)">
+<span style="grid-column:1 / span 3;font-size:34px;font-weight:700;letter-spacing:-0.4px;line-height:1"><span class="nm"><span style="display:inline-block;width:9px;height:9px;background:var(--red);margin-right:14px;vertical-align:middle"></span>Conveyance</span></span>
+<span style="grid-column:4 / span 4;font-size:15px;line-height:1.4;color:var(--mut)">Moves the load across the deck and up the ramp.</span>
+<span class="mono" style="grid-column:8 / span 4;font-size:12px;letter-spacing:.6px;color:var(--mut)">Roller trays · Ball mats · Ramp rollers</span>
+<span class="mono ct" style="grid-column:12;justify-self:end;font-size:12px;color:var(--fg)">84 <span class="arr">▸</span></span>
+</a>
+
+<a href="#" class="row rv" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:baseline;padding:20px 32px;border-bottom:1px solid var(--line)">
+<span style="grid-column:1 / span 3;font-size:34px;font-weight:700;letter-spacing:-0.4px;line-height:1"><span class="nm"><span style="display:inline-block;width:9px;height:9px;background:var(--red);margin-right:14px;vertical-align:middle"></span>Restraint</span></span>
+<span style="grid-column:4 / span 4;font-size:15px;line-height:1.4;color:var(--mut)">Holds it in place in flight, then lets it go on command.</span>
+<span class="mono" style="grid-column:8 / span 4;font-size:12px;letter-spacing:.6px;color:var(--mut)">Locks · Restraint rails · Tow plates</span>
+<span class="mono ct" style="grid-column:12;justify-self:end;font-size:12px;color:var(--fg)">117 <span class="arr">▸</span></span>
+</a>
+
+<a href="#" class="row rv" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;align-items:baseline;padding:20px 32px;border-bottom:1px solid var(--line)">
+<span style="grid-column:1 / span 3;font-size:34px;font-weight:700;letter-spacing:-0.4px;line-height:1"><span class="nm"><span style="display:inline-block;width:9px;height:9px;background:var(--red);margin-right:14px;vertical-align:middle"></span>Guidance</span></span>
+<span style="grid-column:4 / span 4;font-size:15px;line-height:1.4;color:var(--mut)">Keeps pallets on track from the ramp to their station.</span>
+<span class="mono" style="grid-column:8 / span 4;font-size:12px;letter-spacing:.6px;color:var(--mut)">Guide rails · Flippers · Stowed lock bases</span>
+<span class="mono ct" style="grid-column:12;justify-self:end;font-size:12px;color:var(--fg)">97 <span class="arr">▸</span></span>
+</a>
+
+</section>
+
+<!-- sectors + facts: one 4-column bento -->
+<div class="frame" style="height:120px"></div>
+<section class="frame" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:1px solid var(--line)">
+
+<a href="#" class="cell sec s-mil" style="border-left:0;display:flex;flex-direction:column;justify-content:space-between;height:440px;padding:28px 32px 32px;box-sizing:border-box">
+<span class="mono" style="display:flex;justify-content:space-between;font-size:12px;letter-spacing:1px;color:var(--dim)"><span>SECTOR</span><span style="color:var(--redt)"><span class="count" style="--to:186"></span> PARTS <span class="arr">▸</span></span></span>
+<span><span style="display:block;font-size:104px;font-weight:800;letter-spacing:-1.6px;line-height:.9">Military</span>
+<span class="mono" style="display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;letter-spacing:.6px;color:var(--mut)"><span>A400M</span><span>C-2</span><span>C-27J</span><span>C-130</span><span>CH-47</span><span>S-92</span><span>AW-101</span></span></span>
+</a>
+
+<a href="#" class="cell sec s-com" style="border-left:1px solid var(--line);display:flex;flex-direction:column;justify-content:space-between;height:440px;padding:28px 32px 32px;box-sizing:border-box">
+<span class="mono" style="display:flex;justify-content:space-between;font-size:12px;letter-spacing:1px;color:var(--dim)"><span>SECTOR</span><span style="color:var(--redt)"><span class="count" style="--to:112"></span> PARTS <span class="arr">▸</span></span></span>
+<span><span style="display:block;font-size:104px;font-weight:800;letter-spacing:-1.6px;line-height:.9">Commercial</span>
+<span class="mono" style="display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:24px;padding-top:16px;border-top:1px solid var(--line);font-size:13px;letter-spacing:.6px;color:var(--mut)"><span>767</span><span>747</span><span>Cessna 408 SkyCourier</span><span>DASH-8</span></span></span>
+</a>
+
+</section>
+<section class="frame" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-top:1px solid var(--line)">
+
+<div class="cell" style="padding:24px 32px 30px;border-left:0"><div class="mono" style="font-size:11px;letter-spacing:1px;color:var(--dim)">SINCE</div><div style="margin-top:28px;font-size:52px;font-weight:800;letter-spacing:-0.8px;line-height:1">1948</div><div style="margin-top:8px;font-size:14px;color:var(--mut)">70+ years of cargo heritage</div></div>
+
+<div class="cell" style="padding:24px 32px 30px;border-left:1px solid var(--line)"><div class="mono" style="font-size:11px;letter-spacing:1px;color:var(--dim)">REPAIR STATIONS</div><div style="margin-top:28px;font-size:52px;font-weight:800;letter-spacing:-0.8px;line-height:1">2</div><div style="margin-top:8px;font-size:14px;color:var(--mut)">USCS and Telair</div></div>
+
+<div class="cell" style="padding:24px 32px 30px;border-left:1px solid var(--line)"><div class="mono" style="font-size:11px;letter-spacing:1px;color:var(--dim)">COMMERCIAL AIRCRAFT</div><div style="margin-top:28px;font-size:52px;font-weight:800;letter-spacing:-0.8px;line-height:1">40</div><div style="margin-top:8px;font-size:14px;color:var(--mut)">Types supported</div></div>
+
+<div class="cell" style="padding:24px 32px 30px;border-left:1px solid var(--line)"><div class="mono" style="font-size:11px;letter-spacing:1px;color:var(--dim)">FEATURED PLATFORMS</div><div style="margin-top:28px;font-size:52px;font-weight:800;letter-spacing:-0.8px;line-height:1">11</div><div style="margin-top:8px;font-size:14px;color:var(--mut)">Military and commercial</div></div>
+
+</section>
+<!-- platform OEMs: label row, then logos in a 6-cell bento row -->
+<section class="frame" style="border-top:1px solid var(--line)">
+<div class="mono" style="padding:14px 32px;border-bottom:1px solid var(--line);font-size:11px;letter-spacing:1px;color:var(--dim)">BUILT FOR PLATFORMS AND PROGRAMS FROM</div>
+<div style="display:grid;grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--line)"><div class="cell" style="display:flex;align-items:center;justify-content:center;height:120px;padding:0 30px;border-left:0"><span class="lg lg-airbus" role="img" aria-label="Airbus" style="height:24px;max-width:150px"></span></div><div class="cell" style="display:flex;align-items:center;justify-content:center;height:120px;padding:0 30px;border-left:1px solid var(--line)"><span class="lg lg-boeing" role="img" aria-label="Boeing" style="height:28px;max-width:150px"></span></div><div class="cell" style="display:flex;align-items:center;justify-content:center;height:120px;padding:0 30px;border-left:1px solid var(--line)"><span class="lg lg-kawasaki" role="img" aria-label="Kawasaki" style="height:15px;max-width:150px"></span></div><div class="cell" style="display:flex;align-items:center;justify-content:center;height:120px;padding:0 30px;border-left:1px solid var(--line)"><span class="lg lg-leonardo" role="img" aria-label="Leonardo" style="height:24px;max-width:150px"></span></div><div class="cell" style="display:flex;align-items:center;justify-content:center;height:120px;padding:0 30px;border-left:1px solid var(--line)"><span class="lg lg-lockheed" role="img" aria-label="Lockheed Martin" style="height:44px;max-width:150px"></span></div><div class="cell" style="display:flex;align-items:center;justify-content:center;height:120px;padding:0 30px;border-left:1px solid var(--line)"><span class="lg lg-rtx" role="img" aria-label="RTX" style="height:40px;max-width:150px"></span></div></div>
+</section>
+
+<!-- components -->
+<section class="frame" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:120px 32px">
+<div style="grid-column:1 / span 3"><div class="mono" style="font-size:12px;letter-spacing:1px;color:var(--dim)">04 / COMPONENTS</div></div>
+<div style="grid-column:4 / span 9">
+<div class="rv" style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px;padding-bottom:20px;border-bottom:2px solid var(--fg)"><h2 style="margin:0;font-size:72px;font-weight:800;letter-spacing:-1.2px;line-height:.9">Built for the deck.</h2><a href="#" class="mono nl" style="font-size:13px;letter-spacing:1px;white-space:nowrap">VIEW CATALOG ▸</a></div>
+
+<a href="#" class="row rv" style="display:grid;grid-template-columns:72px minmax(0,1fr) 40px minmax(0,1fr);gap:20px;align-items:start;padding:24px 0;border-bottom:1px solid var(--line)">
+<span style="font-size:32px;font-weight:700;letter-spacing:-0.4px;line-height:1">01</span>
+<span><span class="nm" style="font-size:32px;font-weight:700;letter-spacing:-0.4px;line-height:1">ADS X-Lock</span><span class="mono" style="display:block;margin-top:8px;font-size:11px;letter-spacing:1px;color:var(--redt)">RESTRAINT · A400M · P/N 64180-503</span></span>
+<span class="arr" style="font-size:30px;font-weight:400;line-height:1">&gt;</span>
+<span style="font-size:14px;line-height:1.45;color:var(--mut);padding-top:2px">Locks cargo for logistics flights and releases it for aerial delivery.</span>
+</a>
+
+<a href="#" class="row rv" style="display:grid;grid-template-columns:72px minmax(0,1fr) 40px minmax(0,1fr);gap:20px;align-items:start;padding:24px 0;border-bottom:1px solid var(--line)">
+<span style="font-size:32px;font-weight:700;letter-spacing:-0.4px;line-height:1">02</span>
+<span><span class="nm" style="font-size:32px;font-weight:700;letter-spacing:-0.4px;line-height:1">ADS Rail</span><span class="mono" style="display:block;margin-top:8px;font-size:11px;letter-spacing:1px;color:var(--redt)">GUIDANCE · C-2 · P/N 56841 series</span></span>
+<span class="arr" style="font-size:30px;font-weight:400;line-height:1">&gt;</span>
+<span style="font-size:14px;line-height:1.45;color:var(--mut);padding-top:2px">Guide rail that keeps airdrop platforms aligned down the length of the hold.</span>
+</a>
+
+<a href="#" class="row rv" style="display:grid;grid-template-columns:72px minmax(0,1fr) 40px minmax(0,1fr);gap:20px;align-items:start;padding:24px 0;border-bottom:1px solid var(--line)">
+<span style="font-size:32px;font-weight:700;letter-spacing:-0.4px;line-height:1">03</span>
+<span><span class="nm" style="font-size:32px;font-weight:700;letter-spacing:-0.4px;line-height:1">Restraint Rail Assembly</span><span class="mono" style="display:block;margin-top:8px;font-size:11px;letter-spacing:1px;color:var(--redt)">RESTRAINT · C-130 · P/N 41127 series</span></span>
+<span class="arr" style="font-size:30px;font-weight:400;line-height:1">&gt;</span>
+<span style="font-size:14px;line-height:1.45;color:var(--mut);padding-top:2px">Rail-mounted locks that secure palletized loads in flight.</span>
+</a>
+
+<a href="#" class="row rv" style="display:grid;grid-template-columns:72px minmax(0,1fr) 40px minmax(0,1fr);gap:20px;align-items:start;padding:24px 0;border-bottom:1px solid var(--line)">
+<span style="font-size:32px;font-weight:700;letter-spacing:-0.4px;line-height:1">04</span>
+<span><span class="nm" style="font-size:32px;font-weight:700;letter-spacing:-0.4px;line-height:1">Flipper Assembly</span><span class="mono" style="display:block;margin-top:8px;font-size:11px;letter-spacing:1px;color:var(--redt)">GUIDANCE · S-92 · P/N 59827</span></span>
+<span class="arr" style="font-size:30px;font-weight:400;line-height:1">&gt;</span>
+<span style="font-size:14px;line-height:1.45;color:var(--mut);padding-top:2px">Folds flush with the floor when the deck needs to be clear.</span>
+</a>
+
+</div>
+</section>
+
+<!-- platform index -->
+<section class="frame rule" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:40px 32px 0">
+<div style="grid-column:1 / span 3"><div class="mono" style="font-size:12px;letter-spacing:1px;color:var(--dim)">05 / PLATFORMS</div></div>
+<div style="grid-column:4 / span 9;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:24px;margin-top:-16px;padding-bottom:120px">
+
+<a href="#" class="row" style="display:flex;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)">
+<span class="mono" style="font-size:11px;color:var(--dim);width:24px">01</span>
+<span class="nm" style="font-size:40px;font-weight:700;letter-spacing:-0.48px;line-height:1">A400M</span>
+<span class="mono ct" style="margin-left:auto;font-size:12px;color:var(--mut)">34 PARTS</span>
+</a>
+
+<a href="#" class="row" style="display:flex;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)">
+<span class="mono" style="font-size:11px;color:var(--dim);width:24px">02</span>
+<span class="nm" style="font-size:40px;font-weight:700;letter-spacing:-0.48px;line-height:1">C-2</span>
+<span class="mono ct" style="margin-left:auto;font-size:12px;color:var(--mut)">41 PARTS</span>
+</a>
+
+<a href="#" class="row" style="display:flex;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)">
+<span class="mono" style="font-size:11px;color:var(--dim);width:24px">03</span>
+<span class="nm" style="font-size:40px;font-weight:700;letter-spacing:-0.48px;line-height:1">C-27J</span>
+<span class="mono ct" style="margin-left:auto;font-size:12px;color:var(--mut)">28 PARTS</span>
+</a>
+
+<a href="#" class="row" style="display:flex;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)">
+<span class="mono" style="font-size:11px;color:var(--dim);width:24px">04</span>
+<span class="nm" style="font-size:40px;font-weight:700;letter-spacing:-0.48px;line-height:1">C-130</span>
+<span class="mono ct" style="margin-left:auto;font-size:12px;color:var(--mut)">37 PARTS</span>
+</a>
+
+<a href="#" class="row" style="display:flex;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)">
+<span class="mono" style="font-size:11px;color:var(--dim);width:24px">05</span>
+<span class="nm" style="font-size:40px;font-weight:700;letter-spacing:-0.48px;line-height:1">CH-47</span>
+<span class="mono ct" style="margin-left:auto;font-size:12px;color:var(--mut)">22 PARTS</span>
+</a>
+
+<a href="#" class="row" style="display:flex;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)">
+<span class="mono" style="font-size:11px;color:var(--dim);width:24px">06</span>
+<span class="nm" style="font-size:40px;font-weight:700;letter-spacing:-0.48px;line-height:1">S-92</span>
+<span class="mono ct" style="margin-left:auto;font-size:12px;color:var(--mut)">12 PARTS</span>
+</a>
+
+<a href="#" class="row" style="display:flex;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)">
+<span class="mono" style="font-size:11px;color:var(--dim);width:24px">07</span>
+<span class="nm" style="font-size:40px;font-weight:700;letter-spacing:-0.48px;line-height:1">AW-101</span>
+<span class="mono ct" style="margin-left:auto;font-size:12px;color:var(--mut)">12 PARTS</span>
+</a>
+
+<a href="#" class="row" style="display:flex;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)">
+<span class="mono" style="font-size:11px;color:var(--dim);width:24px">08</span>
+<span class="nm" style="font-size:40px;font-weight:700;letter-spacing:-0.48px;line-height:1">767</span>
+<span class="mono ct" style="margin-left:auto;font-size:12px;color:var(--mut)">46 PARTS</span>
+</a>
+
+<a href="#" class="row" style="display:flex;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)">
+<span class="mono" style="font-size:11px;color:var(--dim);width:24px">09</span>
+<span class="nm" style="font-size:40px;font-weight:700;letter-spacing:-0.48px;line-height:1">747</span>
+<span class="mono ct" style="margin-left:auto;font-size:12px;color:var(--mut)">38 PARTS</span>
+</a>
+
+<a href="#" class="row" style="display:flex;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)">
+<span class="mono" style="font-size:11px;color:var(--dim);width:24px">10</span>
+<span class="nm" style="font-size:40px;font-weight:700;letter-spacing:-0.48px;line-height:1">SkyCourier</span>
+<span class="mono ct" style="margin-left:auto;font-size:12px;color:var(--mut)">14 PARTS</span>
+</a>
+
+<a href="#" class="row" style="display:flex;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)">
+<span class="mono" style="font-size:11px;color:var(--dim);width:24px">11</span>
+<span class="nm" style="font-size:40px;font-weight:700;letter-spacing:-0.48px;line-height:1">DASH-8</span>
+<span class="mono ct" style="margin-left:auto;font-size:12px;color:var(--mut)">14 PARTS</span>
+</a>
+
+<a href="#" class="row" style="display:flex;align-items:baseline;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)">
+<span class="mono" style="font-size:11px;color:var(--dim);width:24px">12</span>
+<span class="nm" style="font-size:40px;font-weight:700;letter-spacing:-0.48px;line-height:1">All aircraft</span>
+<span class="mono ct" style="margin-left:auto;font-size:12px;color:var(--mut)">11 PLATFORMS</span>
+</a>
+
+</div>
+</section>
+
+<!-- capability readout -->
+<section class="frame rule" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:40px 32px 44px">
+<div class="mono" style="grid-column:1 / span 3;font-size:12px;letter-spacing:1px;color:var(--dim)">06 / CAPABILITY STATUS<div style="margin-top:14px;color:var(--fg)"><span class="tag" style="color:var(--redt)">■</span> SYSTEM <span style="color:var(--redt)">&lt;&lt;&lt; READY &gt;&gt;&gt;</span></div></div>
+<div style="grid-column:4 / span 9;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:56px;margin-top:-12px">
+
+<div class="mono rv" style="display:flex;align-items:baseline;gap:12px;padding:12px 0;font-size:14px;letter-spacing:.5px"><span style="color:var(--redt)">□</span><span style="white-space:nowrap">SYSTEMS ENGINEERING</span><span class="dots" style="flex:1;height:14px"></span><span style="color:var(--mut);white-space:nowrap">IN-HOUSE</span></div>
+
+<div class="mono rv" style="display:flex;align-items:baseline;gap:12px;padding:12px 0;font-size:14px;letter-spacing:.5px"><span style="color:var(--redt)">□</span><span style="white-space:nowrap">QUALITY SYSTEM</span><span class="dots" style="flex:1;height:14px"></span><span style="color:var(--mut);white-space:nowrap">ISO 9001 / AS9100D</span></div>
+
+<div class="mono rv" style="display:flex;align-items:baseline;gap:12px;padding:12px 0;font-size:14px;letter-spacing:.5px"><span style="color:var(--redt)">□</span><span style="white-space:nowrap">REPAIR STATION</span><span class="dots" style="flex:1;height:14px"></span><span style="color:var(--mut);white-space:nowrap">FAA PART 145</span></div>
+
+<div class="mono rv" style="display:flex;align-items:baseline;gap:12px;padding:12px 0;font-size:14px;letter-spacing:.5px"><span style="color:var(--redt)">□</span><span style="white-space:nowrap">NONDESTRUCTIVE TEST</span><span class="dots" style="flex:1;height:14px"></span><span style="color:var(--mut);white-space:nowrap">NADCAP</span></div>
+
+<div class="mono rv" style="display:flex;align-items:baseline;gap:12px;padding:12px 0;font-size:14px;letter-spacing:.5px"><span style="color:var(--redt)">□</span><span style="white-space:nowrap">APPROVALS</span><span class="dots" style="flex:1;height:14px"></span><span style="color:var(--mut);white-space:nowrap">FAA · EASA · CAAC · TCCA</span></div>
+
+<div class="mono rv" style="display:flex;align-items:baseline;gap:12px;padding:12px 0;font-size:14px;letter-spacing:.5px"><span style="color:var(--redt)">□</span><span style="white-space:nowrap">FLIGHT CRITICAL</span><span class="dots" style="flex:1;height:14px"></span><span style="color:var(--mut);white-space:nowrap">DESIGN + CERTIFICATION</span></div>
+
+</div>
+</section>
+
+<!-- careers: headline + three bento cells -->
+<section class="frame rule" style="display:grid;grid-template-columns:repeat(12,minmax(0,1fr));column-gap:24px;padding:40px 32px 48px">
+<div class="mono" style="grid-column:1 / span 3;font-size:12px;letter-spacing:1px;color:var(--dim)">07 / CAREERS</div>
+<h2 class="rv" style="grid-column:4 / span 9;margin:0;font-size:88px;font-weight:800;letter-spacing:-1.4px;line-height:.9">Build what the<br>mission rides on.</h2>
+</section>
+<section class="frame" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid var(--line);border-bottom:1px solid var(--line)">
+<div class="cell" style="border-left:0;padding:24px 32px 28px;min-height:170px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between"><span class="mono" style="font-size:11px;letter-spacing:1px;color:var(--dim)">LOCATION</span><span><span style="display:block;font-size:30px;font-weight:700;letter-spacing:-0.32px">Goldsboro, NC</span><span style="display:block;margin-top:6px;font-size:14px;color:var(--mut)">On site, from design to the shop floor</span></span></div>
+<div class="cell" style="border-left:1px solid var(--line);padding:24px 32px 28px;min-height:170px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between"><span class="mono" style="font-size:11px;letter-spacing:1px;color:var(--dim)">TEAMS</span><span><span style="display:block;font-size:30px;font-weight:700;letter-spacing:-0.32px">Engineering to repair</span><span style="display:block;margin-top:6px;font-size:14px;color:var(--mut)">Design, production, quality and repair station roles</span></span></div>
+<a href="#" class="cta" style="border-left:1px solid var(--line);padding:24px 32px 28px;min-height:170px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;color:#ffffff"><span class="mono" style="font-size:11px;letter-spacing:1px;color:rgba(255,255,255,.8)">APPLY</span><span style="display:flex;justify-content:space-between;align-items:flex-end"><span style="font-size:30px;font-weight:700;letter-spacing:-0.32px">Join the team</span><span class="arr" style="font-size:30px">▸</span></span></a>
+</section>
+
+<!-- C-2 band -->
+<section class="frame img-a400rwy" style="height:600px;border-bottom:1px solid var(--line)" role="img" aria-label="Airbus A400M taxiing on a coastal runway"></section>
+
+<!-- footer -->
+<footer class="frame" style="padding:64px 32px 0;border-bottom:1px solid var(--line)">
+<div class="mono" style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px;font-size:12px;line-height:1.9;letter-spacing:.5px;color:var(--mut)">
+<div><span style="color:var(--fg)">MAIN OFFICE</span><br>500-A GATEWAY DRIVE<br>GOLDSBORO, NC 27534<br>919-705-2400<br>INFO@USCARGOSYSTEMS.COM</div>
+<div><span style="color:var(--fg)">COMPONENT REPAIR</span><br>USCS REPAIR STATION<br>TELAIR REPAIR STATION<br>919-705-2585</div>
+<div><span style="color:var(--fg)">INDEX</span><br><a class="fl" href="#">PRODUCTS</a><br><a class="fl" href="#">PLATFORMS</a><br><a class="fl" href="#">REPAIRS</a><br><a class="fl" href="#">CAREERS</a></div>
+<div><span style="color:var(--fg)">SOCIAL</span><br><a class="fl" href="#">INSTAGRAM</a><br><a class="fl" href="#">FACEBOOK</a><br><a class="fl" href="#">LINKEDIN</a></div>
+</div>
+<div style="margin-top:80px;display:flex;flex-direction:column">
+<span style="display:block;margin-left:-10px;font-size:238px;font-weight:800;line-height:.8;letter-spacing:-.012em;white-space:nowrap;color:var(--fg)">U.S.CARGO</span>
+<span style="display:flex;justify-content:space-between;align-items:flex-start;gap:24px;margin-top:28px;flex-wrap:nowrap"><span style="font-size:42px;line-height:1;font-weight:400;letter-spacing:.62em;color:var(--mut);white-space:nowrap">SYSTEMS</span><svg viewBox="0 0 338 112" width="250" height="83" fill="var(--red)" style="flex:none;margin-top:8px" aria-hidden="true"><path d="M15 0H102L87 29H0Z"></path><path d="M132 0H219L204 29H117Z"></path><path d="M250 0H337L322 29H235Z"></path><path d="M113 42H200L185 71H98Z"></path><path d="M231 42H318L303 71H216Z"></path><path d="M213 83H300L285 112H198Z"></path></svg></span>
+</div>
+<div class="mono" style="margin-top:28px;padding:20px 0;border-top:1px solid var(--line);font-size:11px;line-height:1.7;letter-spacing:.6px;color:var(--dim);max-width:900px">EXPORT NOTICE · Products and technical data on this site may be controlled under the U.S. International Traffic in Arms Regulations (ITAR) or Export Administration Regulations (EAR). Export or transfer may require U.S. government authorization.</div>
+<div class="mono" style="display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:20px 0 32px;border-top:1px solid var(--line);font-size:11px;letter-spacing:1px;color:var(--dim)"><span>© 1948 – PRESENT · U.S. CARGO SYSTEMS &nbsp;·&nbsp; CONCEPT REDESIGN, NOT AFFILIATED WITH OR ENDORSED BY U.S. CARGO SYSTEMS</span><span style="display:flex;gap:28px"><a class="fl" href="#">PRIVACY</a><a class="fl" href="#">TERMS</a><a class="fl" href="#">ACCESSIBILITY</a><a class="fl" href="#">EXPORT COMPLIANCE</a></span></div>
+</footer>
+</div>
+
+<script>
+(function(){
+  var b=document.getElementById('tog');
+  function flip(){
+    var root=document.documentElement, next=root.dataset.theme==='light'?'dark':'light';
+    var go=function(){root.dataset.theme=next;try{localStorage.setItem('uscs-theme',next)}catch(e){}};
+    if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(go);else go();
+  }
+  b.addEventListener('click',flip);
+  window.__uscsFlip=flip;
+  document.querySelectorAll('a[href="#"]').forEach(function(a){a.addEventListener('click',function(e){e.preventDefault()})});
+  var pf=document.querySelector('a[href="#pf"]');
+  pf&&pf.addEventListener('click',function(e){e.preventDefault();var i=document.getElementById('pf');i.scrollIntoView({behavior:'smooth',block:'center'});setTimeout(function(){i.focus({preventScroll:true})},500)});
+})();
+</script>
+</body>
+</html>
