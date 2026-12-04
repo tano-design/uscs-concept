@@ -406,7 +406,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
   b.addEventListener('click',flip);
   window.__uscsFlip=flip;
   // framed with #mid or #end: a tall window onto part of the page; the gallery's scroll drives the page's own scroll
-  var VIEW=(location.hash||'').slice(1);
+  var VIEW=((location.search.match(/view=(mid|end)/)||[])[1])||(location.hash||'').slice(1);
   if(window.self!==window.top&&(VIEW==='mid'||VIEW==='end')&&'IntersectionObserver' in window){
     var secs=[].slice.call(document.querySelectorAll('.th > section, .th > footer'));
     var find=function(re){return secs.filter(function(s){return re.test(s.textContent)})[0]};
@@ -430,7 +430,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
   }
   // when framed (portfolio gallery): the load-in is scrubbed by the gallery's scroll.
   // Scrolling the block into view plays the load-in; scrolling it off the top opens the reticle.
-  if(window.self!==window.top&&!location.hash.match(/^#(mid|end)$/)&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  if(window.self!==window.top&&!/view=(mid|end)|^#(mid|end)$/.test(location.search+location.hash)&&'IntersectionObserver' in window&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
     var intro=document.getAnimations().filter(function(a){return a.timeline===document.timeline&&!(a instanceof CSSTransition)});
     var T=0;intro.forEach(function(a){if(a.animationName!=='blink'){var t=a.effect.getComputedTiming();T=Math.max(T,t.endTime)}});
     intro.forEach(function(a){a.pause();a.currentTime=0});
