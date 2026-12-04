@@ -401,8 +401,15 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--red);outline-offset
   function flip(){
     var root=document.documentElement, next=root.dataset.theme==='light'?'dark':'light';
     var go=function(){root.dataset.theme=next;try{localStorage.setItem('uscs-theme',next)}catch(e){}};
+    try{bc&&bc.postMessage(next)}catch(e){}
     if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(go);else go();
   }
+  // keep every embed of this page in step: a toggle in one frame switches the others
+  var bc=null;try{bc=new BroadcastChannel('uscs-theme')}catch(e){}
+  var apply=function(t){var root=document.documentElement;if(root.dataset.theme===t)return;var go=function(){root.dataset.theme=t};
+    if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches)document.startViewTransition(go);else go()};
+  bc&&(bc.onmessage=function(e){if(e.data==='light'||e.data==='dark')apply(e.data)});
+  addEventListener('storage',function(e){if(e.key==='uscs-theme'&&e.newValue)apply(e.newValue)});
   b.addEventListener('click',flip);
   window.__uscsFlip=flip;
   // framed with ?view=mid or ?view=end: a fixed, non-scrolling window onto one part of the page
